@@ -1,0 +1,25 @@
+export type TaskStatus = "pendente" | "em_andamento" | "concluida";
+export type TaskPriority = "baixa" | "media" | "alta";
+
+export interface Task {
+  id: string;
+  titulo: string;
+  descricao: string;
+  status: TaskStatus;
+  prioridade: TaskPriority;
+  criadaEm: string;
+  atualizadaEm: string;
+}
+
+export interface CreateTaskInput {
+  titulo: string;
+  descricao?: string;
+  prioridade?: TaskPriority;
+}
+
+export interface UpdateTaskInput {
+  titulo?: string;
+  descricao?: string;
+  status?: TaskStatus;
+  prioridade?: TaskPriority;
+}
