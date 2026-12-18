@@ -23,3 +23,16 @@ export interface UpdateTaskInput {
   status?: TaskStatus;
   prioridade?: TaskPriority;
 }
+
+export interface ListTasksFilter {
+  status?: TaskStatus;
+  prioridade?: TaskPriority;
+  /** Busca livre no título e na descrição (sem diferenciar maiúsculas nem acentos). */
+  q?: string;
+}
+
+export interface TasksSummary {
+  total: number;
+  porStatus: Record<TaskStatus, number>;
+  porPrioridade: Record<TaskPriority, number>;
+}

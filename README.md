@@ -8,7 +8,8 @@ API REST de gerenciamento de tarefas construída com **TypeScript** e apenas os 
 
 - CRUD completo de tarefas (criar, listar, ler, atualizar, apagar)
 - Status (`pendente`, `em_andamento`, `concluida`) e prioridade (`baixa`, `media`, `alta`)
-- Filtro por status via query string
+- Filtros combináveis via query string: `status`, `prioridade` e busca livre `q` no título e na descrição (sem diferenciar maiúsculas nem acentos)
+- Endpoint de resumo com total de tarefas e contagens por status e por prioridade
 - Validação de entrada com mensagens de erro claras
 - Testes automatizados com o test runner nativo do Node (`node:test`)
 - CI no GitHub Actions a cada push
@@ -32,7 +33,8 @@ npm test
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/saude` | Health check |
-| GET | `/tarefas` | Lista tarefas (aceita `?status=pendente`) |
+| GET | `/tarefas` | Lista tarefas (aceita `?status=pendente&prioridade=alta&q=inspecao`) |
+| GET | `/tarefas/resumo` | Total e contagens por status e por prioridade |
 | POST | `/tarefas` | Cria tarefa (`titulo` obrigatório) |
 | GET | `/tarefas/:id` | Busca uma tarefa |
 | PATCH | `/tarefas/:id` | Atualiza campos da tarefa |
@@ -44,6 +46,9 @@ npm test
 curl -X POST http://localhost:3000/tarefas \
   -H "Content-Type: application/json" \
   -d '{"titulo": "Estudar TypeScript", "prioridade": "alta"}'
+
+curl "http://localhost:3000/tarefas?prioridade=alta&q=typescript"
+curl http://localhost:3000/tarefas/resumo
 ```
 
 ## Estrutura

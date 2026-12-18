@@ -1,13 +1,46 @@
 import { randomUUID } from "node:crypto";
-import type { CreateTaskInput, Task, TaskStatus, UpdateTaskInput } from "./types.js";
+import type {
+  CreateTaskInput,
+  ListTasksFilter,
+  Task,
+  TasksSummary,
+  UpdateTaskInput,
+} from "./types.js";
+
+function normalizar(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+}
 
 export class TaskStore {
   private tasks = new Map<string, Task>();
 
-  list(status?: TaskStatus): Task[] {
-    const all = [...this.tasks.values()];
-    const filtered = status ? all.filter((t) => t.status === status) : all;
+  list(filter: ListTasksFilter = {}): Task[] {
+    let filtered = [...this.tasks.values()];
+    if (filter.status) filtered = filtered.filter((t) => t.status === filter.status);
+    if (filter.prioridade) filtered = filtered.filter((t) => t.prioridade === filter.prioridade);
+    if (filter.q) {
+      const termo = normalizar(filter.q);
+      filtered = filtered.filter(
+        (t) => normalizar(t.titulo).includes(termo) || normalizar(t.descricao).includes(termo),
+      );
+    }
     return filtered.sort((a, b) => a.criadaEm.localeCompare(b.criadaEm));
+  }
+
+  summary(): TasksSummary {
+    const resumo: TasksSummary = {
+      total: this.tasks.size,
+      porStatus: { pendente: 0, em_andamento: 0, concluida: 0 },
+      porPrioridade: { baixa: 0, media: 0, alta: 0 },
+    };
+    for (const task of this.tasks.values()) {
+      resumo.porStatus[task.status] += 1;
+      resumo.porPrioridade[task.prioridade] += 1;
+    }
+    return resumo;
   }
 
   get(id: string): Task | undefined {

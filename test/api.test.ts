@@ -67,3 +67,37 @@ test("filtra tarefas por status", async () => {
   assert.ok(body.tarefas.length >= 1);
   assert.ok(body.tarefas.every((t: { status: string }) => t.status === "pendente"));
 });
+
+test("filtra por prioridade e rejeita prioridade inválida", async () => {
+  await json("/tarefas", {
+    method: "POST",
+    body: JSON.stringify({ titulo: "Revisar relatório", prioridade: "alta" }),
+  });
+  const { status, body } = await json("/tarefas?prioridade=alta");
+  assert.equal(status, 200);
+  assert.ok(body.tarefas.length >= 1);
+  assert.ok(body.tarefas.every((t: { prioridade: string }) => t.prioridade === "alta"));
+
+  const invalida = await json("/tarefas?prioridade=urgente");
+  assert.equal(invalida.status, 400);
+});
+
+test("busca por texto sem diferenciar acentos", async () => {
+  await json("/tarefas", {
+    method: "POST",
+    body: JSON.stringify({ titulo: "Inspeção de segurança", descricao: "Conferir extintores" }),
+  });
+  const { status, body } = await json("/tarefas?q=inspecao");
+  assert.equal(status, 200);
+  assert.ok(body.tarefas.some((t: { titulo: string }) => t.titulo === "Inspeção de segurança"));
+});
+
+test("GET /tarefas/resumo conta por status e prioridade", async () => {
+  const { status, body } = await json("/tarefas/resumo");
+  assert.equal(status, 200);
+  assert.ok(body.total >= 1);
+  const somaStatus = body.porStatus.pendente + body.porStatus.em_andamento + body.porStatus.concluida;
+  const somaPrioridade = body.porPrioridade.baixa + body.porPrioridade.media + body.porPrioridade.alta;
+  assert.equal(somaStatus, body.total);
+  assert.equal(somaPrioridade, body.total);
+});

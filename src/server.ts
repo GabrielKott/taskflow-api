@@ -69,7 +69,22 @@ export function createApp(store = new TaskStore()) {
         if (status && !STATUS_VALIDOS.includes(status)) {
           return sendJson(res, 400, { erro: "status inválido" });
         }
-        return sendJson(res, 200, { tarefas: store.list(status ?? undefined) });
+        const prioridade = url.searchParams.get("prioridade") as TaskPriority | null;
+        if (prioridade && !PRIORIDADES_VALIDAS.includes(prioridade)) {
+          return sendJson(res, 400, { erro: "prioridade inválida" });
+        }
+        const q = url.searchParams.get("q")?.trim() || undefined;
+        return sendJson(res, 200, {
+          tarefas: store.list({
+            status: status ?? undefined,
+            prioridade: prioridade ?? undefined,
+            q,
+          }),
+        });
+      }
+
+      if (partes.length === 2 && partes[1] === "resumo" && req.method === "GET") {
+        return sendJson(res, 200, store.summary());
       }
 
       if (partes.length === 1 && req.method === "POST") {
